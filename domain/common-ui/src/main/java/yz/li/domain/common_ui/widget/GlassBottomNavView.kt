@@ -358,6 +358,8 @@ class GlassBottomNavView @JvmOverloads constructor(
 
     /** 视图移除时释放位图、解绑滚动监听并取消动画，防止内存泄漏。 */
     override fun onDetachedFromWindow() {
+        navController?.removeOnDestinationChangedListener(destinationListener)
+        navController = null
         touchAnimator?.cancel()
         selectionAnimator?.cancel()
         iconAnimator?.cancel()
