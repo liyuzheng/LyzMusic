@@ -33,8 +33,7 @@
         <yz.li.domain.common_ui.widget.GlassBottomNavView
             android:id="@+id/glass_nav"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:elevation="12dp" />
+            android:layout_height="match_parent" />
 
     </FrameLayout>
 

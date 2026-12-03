@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通用顶部 header：左侧按钮、标题区、右侧双按钮；按钮使用与底部导航同款毛玻璃 -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="4dp"
+        android:paddingBottom="8dp">
+
+        <!-- 左侧操作区 -->
+        <FrameLayout
+            android:id="@+id/left_slot"
+            android:layout_width="40dp"
+            android:layout_height="40dp">
+
+            <yz.li.domain.common_ui.widget.GlassHeaderButton
+                android:id="@+id/left_button"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_gravity="center"
+                android:background="@null"
+                android:elevation="4dp"
+                android:contentDescription="@null"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_header_back"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- 标题区：大标题样式左对齐且可带副标题；居中样式由代码切换 -->
+        <LinearLayout
+            android:id="@+id/title_group"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp">
+
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@android:color/white"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                tools:text="今日推荐" />
+
+            <TextView
+                android:id="@+id/subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#99A6C4"
+                android:textSize="12sp"
+                android:visibility="gone"
+                tools:text="晚上好，沐 · 为你更新 12 首歌曲"
+                tools:visibility="visible" />
+        </LinearLayout>
+
+        <!-- 右侧操作区：最多两个毛玻璃按钮 -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <yz.li.domain.common_ui.widget.GlassHeaderButton
+                android:id="@+id/right_secondary_button"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="4dp"
+                android:background="@null"
+                android:elevation="4dp"
+                android:contentDescription="@null"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_header_search"
+                android:visibility="gone" />
+
+            <yz.li.domain.common_ui.widget.GlassHeaderButton
+                android:id="@+id/right_button"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@null"
+                android:elevation="4dp"
+                android:contentDescription="@null"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_header_more"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</merge>

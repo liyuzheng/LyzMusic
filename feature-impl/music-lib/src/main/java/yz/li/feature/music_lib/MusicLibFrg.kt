@@ -18,7 +18,8 @@ class MusicLibFrg : KeepAliveTabFragment<MusicLibFrgBinding>(MusicLibFrgBinding:
         super.onViewCreated(view, savedInstanceState)
     }
 
-    override fun initViewAndLoadData() {
+    override fun setupData() {
 
     }
+
 }

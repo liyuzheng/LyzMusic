@@ -7,5 +7,5 @@ android {
 }
 
 dependencies {
-
+    implementation(projects.domain.commonUi)
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="MusicHeaderView">
+        <attr name="headerTitle" format="string" />
+        <attr name="headerSubtitle" format="string" />
+        <attr name="headerLeftIcon" format="reference" />
+        <attr name="headerRightIcon" format="reference" />
+        <attr name="headerRightSecondaryIcon" format="reference" />
+        <attr name="headerTitleCentered" format="boolean" />
+    </declare-styleable>
+</resources>

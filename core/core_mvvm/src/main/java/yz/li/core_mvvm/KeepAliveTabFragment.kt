@@ -30,17 +30,19 @@ abstract class KeepAliveTabFragment<VB : ViewBinding>(
         savedInstanceState: Bundle?
     ): View {
         val cachedView = cachedRootView
-        if (cachedView != null) {
-            // 复用缓存 View 前先把它从旧的 container 中摘掉。
+        val bindingRef = cachedBinding
+        if (cachedView != null && bindingRef != null) {
+            // 复用缓存 View 前先把它从旧的 container 中摘掉，
+            // 并恢复 mBinding —— onDestroyView 会将其置空，不恢复会导致 onViewCreated 访问 binding 时抛异常。
             (cachedView.parent as? ViewGroup)?.removeView(cachedView)
-            cachedBinding?.let { mBinding = it }
+            mBinding = bindingRef
             return cachedView
         }
 
         val newBinding = inflate(inflater, container, false)
-        cachedBinding = newBinding
         mBinding = newBinding
         cachedRootView = newBinding.root
+        cachedBinding = newBinding
         return newBinding.root
     }
 
@@ -48,17 +50,21 @@ abstract class KeepAliveTabFragment<VB : ViewBinding>(
         super.onViewCreated(view, savedInstanceState)
         if (!isInitialized) {
             isInitialized = true
-            initViewAndLoadData()
+            setup()
         }
     }
 
-    protected abstract fun initViewAndLoadData()
+    protected fun setup() {
+        setupData()
+    }
+
+    protected abstract fun setupData()
 
     override fun onDestroy() {
         super.onDestroy()
         mBinding = null
-        cachedBinding = null
         cachedRootView = null
+        cachedBinding = null
         isInitialized = false
     }
 }

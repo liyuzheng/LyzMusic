@@ -18,7 +18,6 @@ class DiscoverFrg : KeepAliveTabFragment<DiscoverFrgBinding>(DiscoverFrgBinding:
         super.onViewCreated(view, savedInstanceState)
     }
 
-    override fun initViewAndLoadData() {
-        
+    override fun setupData() {
     }
 }

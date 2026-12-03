@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_header_recommend_title">今日推荐</string>
+    <string name="music_header_recommend_subtitle">晚上好，沐 · 为你更新 12 首歌曲</string>
+    <string name="music_header_playing_title">正在播放</string>
+    <string name="music_header_my_music_title">我的音乐</string>
+</resources>
