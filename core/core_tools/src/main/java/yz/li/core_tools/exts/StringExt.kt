@@ -1,7 +1,6 @@
 package yz.li.core_tools.exts
 
 import kotlinx.serialization.json.Json
-import timber.log.Timber
 
 /**
  * desc:
@@ -14,9 +13,9 @@ val json = Json {
     coerceInputValues = true
 }
 
+// 修改原因：原实现会打印完整响应体，可能泄露 code/token 等敏感信息，已移除日志。
 inline fun <reified T> String?.toObject(): T? {
     this ?: return null
-    Timber.v(" String?.toObject $this")
     return json.decodeFromString(this)
 }
 

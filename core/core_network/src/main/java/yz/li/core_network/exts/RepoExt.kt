@@ -1,8 +1,9 @@
 package yz.li.core_network.exts
 
-import com.google.gson.JsonSyntaxException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.serialization.SerializationException
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import yz.li.core_network.BaseRequest
@@ -41,8 +42,9 @@ inline fun <reified T : BaseResponse> Repo.toFlow() = flow {
     if (T::class.java == StringBaseResponse::class.java) {
         emit(StringBaseResponse(jsonResult) as T)
     } else {
+        // 修改原因：项目统一使用 kotlinx.serialization，不再抛 Gson 的 JsonSyntaxException。
         val rsp: T = jsonResult.toObject<T>()
-            ?: throw JsonSyntaxException("请求网络执行结果转化为object失败")
+            ?: throw SerializationException("请求网络执行结果转化为object失败")
         emit(rsp)
     }
 }.flowOn(Dispatchers.IO)
@@ -50,10 +52,11 @@ inline fun <reified T : BaseResponse> Repo.toFlow() = flow {
 /**
  * request one repo
  */
+// 修改原因：返回 Job，调用方可取消单笔请求；原来是 Unit，无法取消。
 inline fun <reified T : BaseResponse> Repo.request(
     coroutineScope: CoroutineScope, crossinline callback: (r: Result<T>) -> Unit
-) {
-    coroutineScope.request(this, callback)
+): Job {
+    return coroutineScope.request(this, callback)
 }
 
 suspend inline fun <reified T : BaseResponse> Repo.request(): T {
@@ -61,6 +64,7 @@ suspend inline fun <reified T : BaseResponse> Repo.request(): T {
     return if (T::class.java == StringBaseResponse::class.java) {
         StringBaseResponse(jsonResult) as T
     } else {
-        jsonResult.toObject<T>() ?: throw JsonSyntaxException("请求网络执行结果转化为object失败")
+        // 修改原因：同上，反序列化失败改抛 kotlinx.serialization.SerializationException。
+        jsonResult.toObject<T>() ?: throw SerializationException("请求网络执行结果转化为object失败")
     }
 }

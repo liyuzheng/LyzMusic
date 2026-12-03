@@ -5,6 +5,7 @@ import androidx.startup.Initializer
 import com.tencent.mmkv.MMKV
 import timber.log.Timber
 import yz.li.core_tools.exts.debug
+import yz.li.domain.network.Network
 
 /**
  * @Description: 
@@ -26,6 +27,8 @@ class CommonInitializer : Initializer<Unit> {
             })
         }
         MMKV.initialize(appContext)
+        // 修改原因：认证拦截器在 domain.network 中；启动后恢复 token 并把拦截器注册进 core_network。
+        Network.installNetworkInterceptors()
         Timber.v("MMKV.initialize")
     }
 

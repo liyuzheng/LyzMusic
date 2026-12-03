@@ -16,12 +16,13 @@ import retrofit2.http.Url
 /**
  * desc:
  * created by liyuzheng on 2023/8/24 20:00
+ * 修改原因：@QueryMap 使用 Map 接收 Repo 返回的只读参数快照，避免外部持有可变引用。
  */
 interface Api {
     @GET
     suspend fun get(
         @Url url: String,
-        @QueryMap body: MutableMap<String, Any?>,
+        @QueryMap body: Map<String, Any?>,
     ): String
 
     @POST
@@ -46,7 +47,7 @@ interface Api {
     @DELETE
     suspend fun delete(
         @Url url: String,
-        @QueryMap body: MutableMap<String, Any?>,
+        @QueryMap body: Map<String, Any?>,
     ): String
 
     @HTTP(method = "DELETE", hasBody = true)

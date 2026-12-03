@@ -14,7 +14,9 @@ class StringConverterFactory : Converter.Factory() {
         type: Type,
         annotations: Array<out Annotation>,
         retrofit: Retrofit
-    ): Converter<ResponseBody, *> {
+    ): Converter<ResponseBody, *>? {
+        // 修改原因：原实现对任意 Type 都返回 String converter，会误吞其他类型的解析；这里只对 String 生效。
+        if (type != String::class.java) return null
         return Converter<ResponseBody, String> { value -> value.string() }
     }
 }

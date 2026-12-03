@@ -1,13 +1,14 @@
 package yz.li.core_network
 
 /**
- * 请求类型
+ * 请求类型。
+ * 修改原因：用 enum 替代原来的 Int 常量，避免任意整数被误传为请求类型。
  */
-object RequestMode {
-    const val GET = 1
-    const val MULTIPART = 2
-    const val POST = 3
-    const val DELETE = 4
-    const val PUT = 5
-    const val DELETE_BODY = 6
+enum class RequestMode {
+    GET,
+    MULTIPART,
+    POST,
+    DELETE,
+    PUT,
+    DELETE_BODY
 }

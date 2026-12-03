@@ -3,15 +3,21 @@ package yz.li.music.fragment
 import android.os.Bundle
 import android.view.View
 import androidx.activity.OnBackPressedCallback
+import androidx.core.net.toUri
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
+import androidx.navigation.NavDeepLinkRequest
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import yz.li.core_mvvm.BaseBindingFragment
 import yz.li.music.R
 import yz.li.music.constant.BottonNavConstants.NAV_ITEMS
 import yz.li.music.databinding.MainFrgBinding
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * 首页容器 Fragment。
@@ -25,8 +31,6 @@ import yz.li.music.databinding.MainFrgBinding
  */
 @AndroidEntryPoint
 class MainFrg : BaseBindingFragment<MainFrgBinding>(MainFrgBinding::inflate) {
-
-    private var authNavigationRequested = false
 
     companion object {
         private const val KEY_AUTH_NAVIGATION_REQUESTED = "auth_navigation_requested"
@@ -42,21 +46,31 @@ class MainFrg : BaseBindingFragment<MainFrgBinding>(MainFrgBinding::inflate) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        authNavigationRequested = savedInstanceState?.getBoolean(
-            KEY_AUTH_NAVIGATION_REQUESTED,
-            authNavigationRequested
-        ) ?: authNavigationRequested
         setup()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean(KEY_AUTH_NAVIGATION_REQUESTED, authNavigationRequested)
+    }
+
+    private fun auth() {
+        val request = NavDeepLinkRequest.Builder
+            .fromUri("lyzmusic://app/auth".toUri())
+            .build()
+
+        // 可选：配置滑入滑出转场动画
+        val navOptions = NavOptions.Builder()
+            .build()
+        navController.navigate(request, navOptions)
     }
 
     private fun setup() {
         setupBackPress()
         setupBottomNav()
+        lifecycleScope.launch {
+            delay(5.seconds)
+            auth()
+        }
     }
 
     /**

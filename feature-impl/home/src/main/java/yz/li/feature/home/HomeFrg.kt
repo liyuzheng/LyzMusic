@@ -16,6 +16,7 @@ import androidx.fragment.app.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import yz.li.core_mvvm.KeepAliveTabFragment
 import yz.li.feature.home.databinding.HomeFrgBinding
+import androidx.core.graphics.createBitmap
 
 /**
  * 首页 Fragment。
@@ -30,6 +31,7 @@ class HomeFrg : KeepAliveTabFragment<HomeFrgBinding>(HomeFrgBinding::inflate) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding.header.setContentSource(binding.contentSource)
+        binding.header.setSubtitle("12345")
     }
 
     override fun setupData() {
@@ -61,10 +63,11 @@ class HomeFrg : KeepAliveTabFragment<HomeFrgBinding>(HomeFrgBinding::inflate) {
         }
     }
 
+    // 修改原因：测试图不再绘制中间横条，避免误以为是毛玻璃采样产生的黑线。
     private fun createTestBitmap(index: Int): Bitmap {
         val width = 480
         val height = 280
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(width, height)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val hue = (index * 47) % 360

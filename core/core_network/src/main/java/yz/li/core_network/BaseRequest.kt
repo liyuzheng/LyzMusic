@@ -6,19 +6,23 @@ import java.io.File
 class BaseRequest {
     var api: String? = null
 
-    var requestMode: Int = RequestMode.GET
+    // 修改原因：原来是 Int 常量，任意整数都能传进来；改为枚举后编译期即可防止误传。
+    var requestMode: RequestMode = RequestMode.GET
 
     var file: File? = null
 
-    private var params = mutableMapOf<String, Any?>()
-
     var contentType: MediaType? = null
+
+    // 修改原因：multipart 字段名原先硬编码在 Repo，这里开放配置以适配不同接口。
+    var partName: String = "uploadFile"
+
+    private val params = mutableMapOf<String, Any?>()
 
     fun api(value: String) {
         api = value
     }
 
-    fun requestMode(value: Int) {
+    fun requestMode(value: RequestMode) {
         requestMode = value
     }
 
@@ -35,12 +39,10 @@ class BaseRequest {
         contentType = init()
     }
 
-    override fun toString(): String {
-        return "api:$api \n params :$params"
+    fun partName(value: String) {
+        partName = value
     }
 
-    fun reflectParameters(): MutableMap<String, Any?> {
-        return params
-    }
-
+    // 修改原因：返回副本，避免调用方拿到内部可变 Map 后在请求过程中篡改参数。
+    fun reflectParameters(): Map<String, Any?> = params.toMap()
 }

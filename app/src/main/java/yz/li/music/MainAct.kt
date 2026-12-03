@@ -61,11 +61,21 @@ class MainAct : BaseBindingAct<MainActBinding>() {
             val state = uri.getQueryParameter("state")
             val code = uri.getQueryParameter("code")
             val error = uri.getQueryParameter("error")
-            Timber.v("recive code: $code state: ${state == AuthRepo.AUTH_STATE} error: $error")
-            if (!code.isNullOrEmpty()) {
-                AuthRepo.exchangeCodeForToken(code, lifecycleScope)
-            } else if (!error.isNullOrEmpty()) {
-                //授权失败
+            // 修改原因：旧逻辑只打印 state 是否一致，不一致仍继续换 token；改为一次性消费并强校验，防止 CSRF/重放。
+            val expectedState = AuthRepo.consumeAuthState()
+            val stateMatches = !state.isNullOrEmpty() && state == expectedState
+            when {
+                !code.isNullOrEmpty() && stateMatches -> {
+                    AuthRepo.exchangeCodeForToken(code, lifecycleScope)
+                }
+
+                !code.isNullOrEmpty() -> {
+                    Timber.e("OAuth state 校验失败，已拒绝换取 token")
+                }
+
+                !error.isNullOrEmpty() -> {
+                    Timber.e("OAuth 授权失败: $error")
+                }
             }
             // ⚠️ 防止屏幕旋转或配置变更（如深浅色切换）重建 Activity 时重复消费同一个回调
             intent.data = null
