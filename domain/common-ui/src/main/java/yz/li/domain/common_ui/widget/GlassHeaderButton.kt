@@ -44,6 +44,7 @@ class GlassHeaderButton @JvmOverloads constructor(
     private var blurScratch: IntArray? = null
     private var bitmapShader: BitmapShader? = null
     private var activeObserver: ViewTreeObserver? = null
+    private var attachListener: View.OnAttachStateChangeListener? = null
     private var isCapturing = false
     private var lastCaptureTime = 0L
 
@@ -110,19 +111,67 @@ class GlassHeaderButton @JvmOverloads constructor(
 
     /** 设置玻璃效果的采样源；页面滚动时会自动刷新模糊内容。 */
     fun setContentSource(view: View?) {
-        if (contentSource === view) return
+        if (contentSource === view) {
+            attachScrollListener()
+            invalidate()
+            return
+        }
+        detachScrollListener()
+        contentSource = view
+        attachScrollListener()
+        invalidate()
+    }
+
+    private fun attachScrollListener() {
+        detachScrollListener()
+        val source = contentSource ?: return
+        val observer = source.viewTreeObserver
+        if (observer.isAlive) {
+            observer.addOnScrollChangedListener(scrollListener)
+            activeObserver = observer
+            return
+        }
+        object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                v.removeOnAttachStateChangeListener(this)
+                attachListener = null
+                attachScrollListener()
+                invalidate()
+            }
+
+            override fun onViewDetachedFromWindow(v: View) {
+                v.removeOnAttachStateChangeListener(this)
+                attachListener = null
+                detachScrollListener()
+            }
+        }.also { listener ->
+            attachListener = listener
+            source.addOnAttachStateChangeListener(listener)
+        }
+    }
+
+    private fun detachScrollListener() {
         activeObserver?.let { observer ->
             if (observer.isAlive) observer.removeOnScrollChangedListener(scrollListener)
         }
-        contentSource = view
-        activeObserver = view?.viewTreeObserver?.also { observer ->
-            observer.addOnScrollChangedListener(scrollListener)
+        activeObserver = null
+        attachListener?.let { listener ->
+            contentSource?.removeOnAttachStateChangeListener(listener)
         }
-        invalidate()
+        attachListener = null
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        attachScrollListener()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        setupBuffers(w, h)
+    }
+
+    private fun setupBuffers(w: Int, h: Int) {
         if (w <= 0 || h <= 0) return
 
         bufferBitmap?.recycle()
@@ -225,6 +274,7 @@ class GlassHeaderButton @JvmOverloads constructor(
     /** 按屏幕坐标差值截取采样源在按钮区域下方的内容。 */
     private fun captureContentBelow() {
         val source = contentSource ?: return
+        if (bufferBitmap == null || bufferCanvas == null) setupBuffers(width, height)
         val bitmap = bufferBitmap ?: return
         val targetCanvas = bufferCanvas ?: return
         if (isCapturing) return
@@ -327,11 +377,7 @@ class GlassHeaderButton @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
-        activeObserver?.let { observer ->
-            if (observer.isAlive) observer.removeOnScrollChangedListener(scrollListener)
-        }
-        activeObserver = null
-        contentSource = null
+        detachScrollListener()
         bitmapShader = null
         lensPaint.shader = null
         bufferBitmap?.recycle()

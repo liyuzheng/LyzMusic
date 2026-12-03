@@ -142,6 +142,7 @@ class GlassBottomNavView @JvmOverloads constructor(
     private var bitmapShader: BitmapShader? = null
     private var contentSource: View? = null
     private var activeObserver: ViewTreeObserver? = null
+    private var attachListener: View.OnAttachStateChangeListener? = null
     private var isCapturing = false
     private var lastCaptureTime = 0L
 
@@ -245,17 +246,61 @@ class GlassBottomNavView @JvmOverloads constructor(
      * 通常传入铺满屏幕的 NavHostFragment，导航会截取其在自身区域下方的内容并做放大模糊。
      */
     fun setContentSource(view: View?) {
-        if (contentSource === view) return
+        if (contentSource === view) {
+            attachScrollListener()
+            invalidate()
+            return
+        }
+        detachScrollListener()
+        contentSource = view
+        attachScrollListener()
+        invalidate()
+    }
+
+    private fun attachScrollListener() {
+        detachScrollListener()
+        val source = contentSource ?: return
+        val observer = source.viewTreeObserver
+        if (observer.isAlive) {
+            observer.addOnScrollChangedListener(scrollListener)
+            activeObserver = observer
+            return
+        }
+        object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                v.removeOnAttachStateChangeListener(this)
+                attachListener = null
+                attachScrollListener()
+                postInvalidateOnAnimation()
+            }
+
+            override fun onViewDetachedFromWindow(v: View) {
+                v.removeOnAttachStateChangeListener(this)
+                attachListener = null
+                detachScrollListener()
+            }
+        }.also { listener ->
+            attachListener = listener
+            source.addOnAttachStateChangeListener(listener)
+        }
+    }
+
+    private fun detachScrollListener() {
         activeObserver?.let { observer ->
             if (observer.isAlive) {
                 observer.removeOnScrollChangedListener(scrollListener)
             }
         }
-        contentSource = view
-        activeObserver = view?.viewTreeObserver?.also { observer ->
-            observer.addOnScrollChangedListener(scrollListener)
+        activeObserver = null
+        attachListener?.let { listener ->
+            contentSource?.removeOnAttachStateChangeListener(listener)
         }
-        invalidate()
+        attachListener = null
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        attachScrollListener()
     }
 
     /**
@@ -300,6 +345,10 @@ class GlassBottomNavView @JvmOverloads constructor(
     /** 尺寸变化时重建离屏位图、像素缓冲区和渐变，避免每帧分配内存。 */
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        setupBuffers(w, h)
+    }
+
+    private fun setupBuffers(w: Int, h: Int) {
         if (w <= 0 || h <= 0) return
 
         bufferBitmap?.recycle()
@@ -364,13 +413,7 @@ class GlassBottomNavView @JvmOverloads constructor(
         selectionAnimator?.cancel()
         iconAnimator?.cancel()
         sweepAnimator?.cancel()
-        activeObserver?.let { observer ->
-            if (observer.isAlive) {
-                observer.removeOnScrollChangedListener(scrollListener)
-            }
-        }
-        activeObserver = null
-        contentSource = null
+        detachScrollListener()
         bitmapShader = null
         lensPaint.shader = null
         bufferBitmap?.recycle()
@@ -389,6 +432,7 @@ class GlassBottomNavView @JvmOverloads constructor(
      */
     private fun captureContentBelow() {
         val source = contentSource ?: return
+        if (bufferBitmap == null || bufferCanvas == null) setupBuffers(width, height)
         val bitmap = bufferBitmap ?: return
         val targetCanvas = bufferCanvas ?: return
         if (isCapturing) return
